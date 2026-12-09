@@ -1,0 +1,61 @@
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>MulCamPointMerge</RootNamespace>
+    <AssemblyName>MulCamPointMerge</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <LangVersion>latest</LangVersion>
+    <OutputPath>bin\x64\$(Configuration)\</OutputPath>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <DetectorRuntimeDir Condition="'$(DetectorRuntimeDir)' == ''">$(MSBuildProjectDirectory)\..\3DLaserGlueInspection_WPF\bin\x64\Debug</DetectorRuntimeDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="3DLaserGlueInspection">
+      <HintPath>$(DetectorRuntimeDir)\3DLaserGlueInspection.exe</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="OpenCvSharp">
+      <HintPath>$(DetectorRuntimeDir)\OpenCvSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Memory">
+      <HintPath>$(DetectorRuntimeDir)\System.Memory.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="halcondotnet">
+      <HintPath>$(DetectorRuntimeDir)\halcondotnet.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="HelixToolkit.Wpf">
+      <HintPath>$(DetectorRuntimeDir)\HelixToolkit.Wpf.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" />
+    <Page Include="MainWindow.xaml" />
+    <Compile Include="App.xaml.cs"><DependentUpon>App.xaml</DependentUpon></Compile>
+    <Compile Include="MainWindow.xaml.cs"><DependentUpon>MainWindow.xaml</DependentUpon></Compile>
+    <Compile Include="Inspection.cs" />
+    <Compile Include="Calibration.cs" />
+    <Compile Include="Projection.cs" />
+    <Compile Include="LaserFusion.cs" />
+    <Compile Include="ZoomView.cs" />
+  </ItemGroup>
+  <Target Name="CheckDetectorFiles" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(DetectorRuntimeDir)\3DLaserGlueInspection.exe') Or !Exists('$(DetectorRuntimeDir)\halcondotnet.dll')" Text="请将 DetectorRuntimeDir 指向 GB 检测软件的 x64 Debug 运行目录。" />
+  </Target>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
