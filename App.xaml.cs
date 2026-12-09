@@ -31,19 +31,31 @@ namespace MulCamPointMerge
             }
         }
 
-        /// <summary>定位同一套 GB 检测软件运行库，注册托管程序集和原生 DLL 的搜索路径。</summary>
-        /// <param name="requestedDirectory">显式运行目录。为空时从程序所在目录向上寻找同仓库 GB 项目的 Debug 产物。</param>
-        /// <returns>验证过的运行目录绝对路径。</returns>
-        /// <exception cref="DirectoryNotFoundException">没有找到包含所需程序集的运行目录。</exception>
-        /// <remarks>同一进程只初始化一次，调用后程序集解析器会继续使用所返回的目录。</remarks>
+        /// <summary>
+        /// 定位一套完整的 GB 检测软件运行库，再注册托管程序集解析器和原生 DLL 搜索路径。
+        /// 自动查找时由近到远检查程序目录及其上级目录，兼容项目直接放置和位于同名解决方案子目录的布局。
+        /// </summary>
+        /// <param name="requestedDirectory">显式指定的运行目录。相对路径以当前工作目录为基准。传入空值或空白时启用自动查找，其他情况仅检查指定目录。</param>
+        /// <returns>首个通过启动文件检查的运行目录的绝对路径。</returns>
+        /// <exception cref="DirectoryNotFoundException">候选目录均缺少启动所需的文件。</exception>
+        /// <exception cref="ArgumentException">显式路径的格式无效。</exception>
+        /// <exception cref="NotSupportedException">显式路径包含不受支持的冒号格式。</exception>
+        /// <exception cref="PathTooLongException">显式路径超出系统支持的长度。</exception>
+        /// <remarks>在应用启动时调用一次。成功后会修改进程的 PATH，并在进程存续期间使用选定目录解析程序集。</remarks>
         internal static string InitializeRuntime(string requestedDirectory)
         {
             var candidates = new System.Collections.Generic.List<string>();
             if (!string.IsNullOrWhiteSpace(requestedDirectory))
                 candidates.Add(Path.GetFullPath(requestedDirectory));
             else
+            {
                 for (var parent = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory); parent != null; parent = parent.Parent)
-                    candidates.Add(Path.Combine(parent.FullName, "3DLaserGlueInspection_WPF", "bin", "x64", "Debug"));
+                {
+                    string projectRoot = Path.Combine(parent.FullName, "3DLaserGlueInspection_WPF");
+                    candidates.Add(Path.Combine(projectRoot, "bin", "x64", "Debug"));
+                    candidates.Add(Path.Combine(projectRoot, "3DLaserGlueInspection_WPF", "bin", "x64", "Debug"));
+                }
+            }
 
             string[] required = { "3DLaserGlueInspection.exe", "OpenCvSharp.dll", "halcondotnet.dll", "HelixToolkit.Wpf.dll" };
             string directory = candidates.FirstOrDefault(path => required.All(file => File.Exists(Path.Combine(path, file))));

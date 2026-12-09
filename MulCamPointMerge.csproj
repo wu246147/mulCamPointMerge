@@ -10,7 +10,7 @@
     <LangVersion>latest</LangVersion>
     <OutputPath>bin\x64\$(Configuration)\</OutputPath>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <DetectorRuntimeDir Condition="'$(DetectorRuntimeDir)' == ''">$(MSBuildProjectDirectory)\..\3DLaserGlueInspection_WPF\bin\x64\Debug</DetectorRuntimeDir>
+    <DetectorRuntimeDir Condition="'$(DetectorRuntimeDir)' == ''">$(MSBuildProjectDirectory)\..\..\3DLaserGlueInspection_WPF\3DLaserGlueInspection_WPF\bin\x64\Debug</DetectorRuntimeDir>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
